@@ -104,8 +104,13 @@ def edit(pk):
 def delete(pk):
     student = db.get_or_404(Student, pk)
     name, n = student.full_name, len(student.grades)
+
     db.session.delete(student)
-    db.session.commit()
-    extra = f" and {n} grade record{'s' if n != 1 else ''}" if n else ""
-    flash(f"Student {name}{extra} deleted.", "success")
+
+    if safe_commit():
+        extra = f" and {n} grade record{'s' if n != 1 else ''}" if n else ""
+        flash(f"Student {name}{extra} deleted.", "success")
+    else:
+        flash("Unable to delete this student. Please try again.", "error")
+
     return redirect(url_for("students.index"))
