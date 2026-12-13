@@ -109,7 +109,12 @@ def edit(pk):
 @bp.route("/<int:pk>/delete", methods=["POST"])
 def delete(pk):
     grade = db.get_or_404(Grade, pk)
+
     db.session.delete(grade)
-    db.session.commit()
-    flash("Grade deleted.", "success")
+
+    if safe_commit():
+        flash("Grade deleted.", "success")
+    else:
+        flash("Unable to delete this grade. Please try again.", "error")
+
     return redirect(url_for("grades.index"))
