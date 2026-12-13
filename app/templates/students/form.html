@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+<section class="card form-card">
+  <form method="post" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      {{ field('student_id', 'Student ID', data, errors, hint='Letters, digits and hyphens, for example 2024-0153') }}
+      {{ field('full_name', 'Full name', data, errors) }}
+      {{ field('email', 'Email', data, errors, type='email') }}
+      {{ field('field_of_study', 'Field of study', data, errors) }}
+      <div class="field{% if errors.get('academic_year') %} has-error{% endif %}">
+        <label for="academic_year">Academic year</label>
+        <select id="academic_year" name="academic_year">
+          <option value="">Choose a year</option>
+          {% for n, label in years.items() %}<option value="{{ n }}" {{ 'selected' if data.get('academic_year')|string == n|string }}>{{ label }}</option>{% endfor %}
+        </select>
+        {% if errors.get('academic_year') %}<p class="field-msg">{{ errors['academic_year'] }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="form-actions"><a class="btn btn-ghost" href="{{ url_for('students.index') }}">Cancel</a><button class="btn btn-primary" type="submit">Save student</button></div>
+  </form>
+</section>
+{% endblock %}

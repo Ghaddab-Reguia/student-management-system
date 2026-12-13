@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, empty, search_bar, delete_form %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Students</h1><a class="btn btn-primary" href="{{ url_for('students.create') }}">{{ icon('plus') }}Add student</a></div>
+<section class="card">
+  <div class="toolbar">{{ search_bar(url_for('students.index'), q, 'Search by name, student ID or email') }}<span class="muted">{{ students|length }} result{{ '' if students|length == 1 else 's' }}</span></div>
+  {% if students %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Student</th><th>Student ID</th><th>Email</th><th>Field of study</th><th>Year</th><th class="actions-col">Actions</th></tr></thead>
+    <tbody>{% for s in students %}
+      <tr>
+        <td><span class="name-cell"><span class="avatar sm">{{ s.full_name[0]|upper }}</span>{{ s.full_name }}{% if s.is_demo %} <span class="badge badge-demo">Demo</span>{% endif %}</span></td>
+        <td>{{ s.student_id }}</td><td>{{ s.email }}</td><td>{{ s.field_of_study }}</td><td>{{ years[s.academic_year] }}</td>
+        <td class="actions-col"><div class="row-actions">
+          <a class="icon-btn" href="{{ url_for('students.edit', pk=s.id) }}" title="Edit" aria-label="Edit {{ s.full_name }}">{{ icon('edit') }}</a>
+          {{ delete_form(url_for('students.delete', pk=s.id), 'Delete ' ~ s.full_name ~ '? Their ' ~ s.grades|length ~ ' grade record(s) will be deleted too. This cannot be undone.') }}
+        </div></td>
+      </tr>{% endfor %}</tbody></table></div>
+  {% elif q %}{{ empty('search', 'No matching students', 'Nothing matches “' ~ q ~ '”. Check the spelling or clear the search.') }}
+  {% else %}{{ empty('students', 'No students yet', 'Add a student to get started.', url_for('students.create'), 'Add student') }}{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, empty %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Admin dashboard</h1></div>
+
+<section class="stats">
+  <article class="stat stat-purple"><div><small>Students</small><strong>{{ total_students }}</strong></div><span class="stat-icon">{{ icon('students') }}</span></article>
+  <article class="stat stat-blue"><div><small>Courses</small><strong>{{ total_courses }}</strong></div><span class="stat-icon">{{ icon('courses') }}</span></article>
+  <article class="stat stat-peach"><div><small>Grade records</small><strong>{{ total_grades }}</strong></div><span class="stat-icon">{{ icon('grades') }}</span></article>
+  <article class="stat stat-green"><div><small>Overall average</small><strong>{% if average is not none %}{{ '%.2f'|format(average) }}<span class="of"> / 20</span>{% else %}–{% endif %}</strong></div><span class="stat-icon">{{ icon('avg') }}</span></article>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <h2>Grade distribution</h2>
+    <p class="muted">Number of grade records per range</p>
+    {% if total_grades %}
+    <div class="bars" role="img" aria-label="Grade distribution bar chart">
+      {% for label, n in buckets %}
+      <div class="bar-col">
+        <span class="bar-n">{{ n }}</span>
+        <div class="bar{% if loop.index > 2 %} bar-pass{% endif %}" style="height: {{ (n * 100 / max_bucket)|round|int if n else 0 }}%"></div>
+        <span class="bar-label">{{ label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}{{ empty('grades', 'No grades yet', 'The distribution appears once grades are recorded.', url_for('grades.create'), 'Add grade') }}{% endif %}
+  </article>
+  <article class="card">
+    <h2>Results</h2>
+    <p class="muted">Passed means 10 or above</p>
+    {% if total_grades %}
+    <div class="donut-wrap">
+      <div class="donut" style="--pass: {{ pass_pct }}"><div class="donut-hole"><strong>{{ pass_pct }}%</strong><small>passed</small></div></div>
+      <ul class="legend">
+        <li><span class="dot dot-purple"></span>Passed <strong>{{ passed }}</strong></li>
+        <li><span class="dot dot-orange"></span>Failed <strong>{{ failed }}</strong></li>
+      </ul>
+    </div>
+    {% else %}{{ empty('avg', 'Nothing to show', 'Pass and fail counts appear after the first grade.') }}{% endif %}
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Recently added students</h2><a class="link" href="{{ url_for('students.index') }}">View all</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Student ID</th><th>Field of study</th><th>Year</th></tr></thead>
+    <tbody>{% for s in recent %}
+      <tr><td><span class="name-cell"><span class="avatar sm">{{ s.full_name[0]|upper }}</span>{{ s.full_name }}{% if s.is_demo %} <span class="badge badge-demo">Demo</span>{% endif %}</span></td>
+          <td>{{ s.student_id }}</td><td>{{ s.field_of_study }}</td><td>{{ s.academic_year }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}{{ empty('students', 'No students yet', 'Add your first student to start building the registry.', url_for('students.create'), 'Add student') }}{% endif %}
+</section>
+{% endblock %}

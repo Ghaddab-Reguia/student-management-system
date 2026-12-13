@@ -1,0 +1,60 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · UniRegistry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% set bp = request.blueprint %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('main.dashboard') }}"><span class="brand-mark">U</span>UniRegistry</a>
+    <nav>
+      <a class="nav-link {{ 'active' if bp == 'main' }}" href="{{ url_for('main.dashboard') }}">{{ icon('dashboard') }}Dashboard</a>
+      <a class="nav-link {{ 'active' if bp == 'students' }}" href="{{ url_for('students.index') }}">{{ icon('students') }}Students</a>
+      <a class="nav-link {{ 'active' if bp == 'courses' }}" href="{{ url_for('courses.index') }}">{{ icon('courses') }}Courses</a>
+      <a class="nav-link {{ 'active' if bp == 'grades' }}" href="{{ url_for('grades.index') }}">{{ icon('grades') }}Grades</a>
+    </nav>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="logout-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="nav-link" type="submit">{{ icon('logout') }}Logout</button>
+    </form>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="sidebar">{{ icon('menu') }}</button>
+      <span class="topbar-title">Administration</span>
+      <div class="user-chip">
+        <span class="avatar">{{ current_user.username[0]|upper }}</span>
+        <span class="user-meta"><strong>{{ current_user.username }}</strong><small>{{ current_user.role|capitalize }}</small></span>
+      </div>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<div class="toasts" aria-live="polite">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="toast toast-{{ category }}" role="status">{{ message }}<button type="button" class="toast-close" aria-label="Dismiss">×</button></div>
+  {% endfor %}
+</div>
+<dialog id="confirm-dialog">
+  <form method="dialog">
+    <h2>Delete this record?</h2>
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" value="cancel">Cancel</button>
+      <button class="btn btn-danger" value="confirm">Delete</button>
+    </div>
+  </form>
+</dialog>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

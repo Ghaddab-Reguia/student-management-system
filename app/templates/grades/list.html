@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, empty, search_bar, delete_form %}
+{% block title %}Grades{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Grades</h1><a class="btn btn-primary" href="{{ url_for('grades.create') }}">{{ icon('plus') }}Add grade</a></div>
+<section class="card">
+  <div class="toolbar">{{ search_bar(url_for('grades.index'), q, 'Search by student or course') }}<span class="muted">{{ grades|length }} result{{ '' if grades|length == 1 else 's' }}</span></div>
+  {% if grades %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Student</th><th>Course</th><th>Grade</th><th>Result</th><th>Date</th><th class="actions-col">Actions</th></tr></thead>
+    <tbody>{% for g in grades %}
+      <tr>
+        <td>{{ g.student.full_name }} <small class="muted">{{ g.student.student_id }}</small>{% if g.is_demo %} <span class="badge badge-demo">Demo</span>{% endif %}</td>
+        <td>{{ g.course.course_code }} <small class="muted">{{ g.course.course_name }}</small></td>
+        <td><strong>{{ '%.2f'|format(g.grade_value) }}</strong> / 20</td>
+        <td>{% if g.passed %}<span class="badge badge-pass">Passed</span>{% else %}<span class="badge badge-fail">Failed</span>{% endif %}</td>
+        <td>{{ g.grade_date.strftime('%d %b %Y') }}</td>
+        <td class="actions-col"><div class="row-actions">
+          <a class="icon-btn" href="{{ url_for('grades.edit', pk=g.id) }}" title="Edit" aria-label="Edit grade">{{ icon('edit') }}</a>
+          {{ delete_form(url_for('grades.delete', pk=g.id), 'Delete the grade of ' ~ g.student.full_name ~ ' in ' ~ g.course.course_code ~ '? This cannot be undone.') }}
+        </div></td></tr>{% endfor %}</tbody></table></div>
+  {% elif q %}{{ empty('search', 'No matching grades', 'Nothing matches “' ~ q ~ '”. Check the spelling or clear the search.') }}
+  {% else %}{{ empty('grades', 'No grades yet', 'Record a grade for a student in a course.', url_for('grades.create'), 'Add grade') }}{% endif %}
+</section>
+{% endblock %}

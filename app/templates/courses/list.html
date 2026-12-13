@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, empty, search_bar, delete_form %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Courses</h1><a class="btn btn-primary" href="{{ url_for('courses.create') }}">{{ icon('plus') }}Add course</a></div>
+<section class="card">
+  <div class="toolbar">{{ search_bar(url_for('courses.index'), q, 'Search by code, name or teacher') }}<span class="muted">{{ courses|length }} result{{ '' if courses|length == 1 else 's' }}</span></div>
+  {% if courses %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Code</th><th>Course</th><th>Teacher</th><th>Credits</th><th class="actions-col">Actions</th></tr></thead>
+    <tbody>{% for c in courses %}
+      <tr><td><strong>{{ c.course_code }}</strong>{% if c.is_demo %} <span class="badge badge-demo">Demo</span>{% endif %}</td>
+        <td>{{ c.course_name }}</td><td>{{ c.teacher_name }}</td><td>{{ c.credits }}</td>
+        <td class="actions-col"><div class="row-actions">
+          <a class="icon-btn" href="{{ url_for('courses.edit', pk=c.id) }}" title="Edit" aria-label="Edit {{ c.course_code }}">{{ icon('edit') }}</a>
+          {{ delete_form(url_for('courses.delete', pk=c.id), 'Delete ' ~ c.course_code ~ '? Its ' ~ c.grades|length ~ ' grade record(s) will be deleted too. This cannot be undone.') }}
+        </div></td></tr>{% endfor %}</tbody></table></div>
+  {% elif q %}{{ empty('search', 'No matching courses', 'Nothing matches “' ~ q ~ '”. Check the spelling or clear the search.') }}
+  {% else %}{{ empty('courses', 'No courses yet', 'Add a course so grades can be recorded against it.', url_for('courses.create'), 'Add course') }}{% endif %}
+</section>
+{% endblock %}

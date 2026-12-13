@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+<section class="card form-card">
+  {% if not students or not courses %}
+    <div class="alert alert-error">You need at least one student and one course before recording a grade.
+      <a class="link" href="{{ url_for('students.create') }}">Add a student</a> · <a class="link" href="{{ url_for('courses.create') }}">Add a course</a></div>
+  {% else %}
+  <form method="post" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="field{% if errors.get('student_id') %} has-error{% endif %}">
+        <label for="student_id">Student</label>
+        <select id="student_id" name="student_id">
+          <option value="">Choose a student</option>
+          {% for s in students %}<option value="{{ s.id }}" {{ 'selected' if data.get('student_id')|string == s.id|string }}>{{ s.full_name }} ({{ s.student_id }})</option>{% endfor %}
+        </select>
+        {% if errors.get('student_id') %}<p class="field-msg">{{ errors['student_id'] }}</p>{% endif %}
+      </div>
+      <div class="field{% if errors.get('course_id') %} has-error{% endif %}">
+        <label for="course_id">Course</label>
+        <select id="course_id" name="course_id">
+          <option value="">Choose a course</option>
+          {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if data.get('course_id')|string == c.id|string }}>{{ c.course_code }} – {{ c.course_name }}</option>{% endfor %}
+        </select>
+        {% if errors.get('course_id') %}<p class="field-msg">{{ errors['course_id'] }}</p>{% endif %}
+      </div>
+      {% call field('grade_value', 'Grade (0–20)', data, errors, type='number', hint='10 or above is a pass') %}min="0" max="20" step="0.01"{% endcall %}
+      {{ field('grade_date', 'Date', data, errors, type='date') }}
+    </div>
+    <div class="form-actions"><a class="btn btn-ghost" href="{{ url_for('grades.index') }}">Cancel</a><button class="btn btn-primary" type="submit">Save grade</button></div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
